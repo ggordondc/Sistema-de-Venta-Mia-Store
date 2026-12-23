@@ -1,0 +1,21 @@
+{
+  "name": "mia-store-backend",
+  "version": "1.3.0",
+  "description": "Backend para Mia Store POS (SQLite atomico, Auth JWT/Roles/Auditoria, Facturacion Electronica Peru + PDF Buffer)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:backup": "node scripts/backup-db.js",
+    "db:restore": "node scripts/restore-db.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pdfkit": "^0.15.0"
+  }
+}
