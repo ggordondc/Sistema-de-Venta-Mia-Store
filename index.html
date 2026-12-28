@@ -10,12 +10,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mia Store - Venta e Inventario</title>
   <link rel="stylesheet" href="styles.css">
 
 </head>
 <body class="theme-pink font-normal">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+<div id="mia-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- ICONOS SVG REUTILIZABLES: se referencian desde los botones y menús. -->
 <svg style="display:none;" xmlns="http://www.w3.org/2000/svg">
@@ -45,28 +47,130 @@
 <!-- ENCABEZADO Y NAVEGACIÓN DE ESCRITORIO -->
 <div class="tech-ticker no-print"><div class="tech-ticker-track"><span>⚡ MÍA STORE · TECNOLOGÍA Y ACCESORIOS</span><span>◆ VENTAS · INVENTARIO · CLIENTES</span><span>✦ SERVICIO TÉCNICO ESPECIALIZADO</span><span>⚡ MÍA STORE · TECNOLOGÍA Y ACCESORIOS</span><span>◆ VENTAS · INVENTARIO · CLIENTES</span><span>✦ SERVICIO TÉCNICO ESPECIALIZADO</span></div></div>
 <header class="no-print">
+  <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="true" aria-controls="desktop-menu">
+    <span></span><span></span><span></span>
+  </button>
   <div class="logo">
     <div class="logo-icon tech-emblem"><span class="tech-ring"></span><span class="tech-letter">M</span><span class="tech-dot"></span></div>
-    <span class="header-brand-text"><span id="header-store-name" class="brand-shimmer">Mia Store</span><small>Servicio Técnico y Venta de Accesorios</small></span>
+    <span class="header-brand-text"><span id="header-store-name" data-fixed-brand="true" class="brand-shimmer">MÍA STORE</span><small>Servicio Técnico y Venta de Accesorios</small></span>
   </div>
-  <nav class="desktop-nav"><button data-tab="dashboard" onclick="switchTab('dashboard')">◈ Inicio</button><button data-tab="servicio" onclick="switchTab('servicio')">🔧 Servicio técnico</button><button data-tab="caja" onclick="switchTab('caja')">💰 Caja</button><button data-tab="compras" onclick="switchTab('compras')">📦 Compras</button><button data-tab="seguridad" onclick="switchTab('seguridad')">🔐 Usuarios</button><button data-tab="respaldo" onclick="switchTab('respaldo')">💾 Respaldos</button>
-    <button class="active" data-tab="pos" onclick="switchTab('pos')"><svg width="15" height="15"><use href="#ico-pos"/></svg>Venta</button>
-    <button data-tab="nuevo-prod" onclick="switchTab('nuevo-prod')"><svg width="15" height="15"><use href="#ico-add"/></svg>Nuevo Producto</button>
-    <button data-tab="inventario" onclick="switchTab('inventario')"><svg width="15" height="15"><use href="#ico-inv"/></svg>Inventario</button>
-    <button data-tab="clientes" onclick="switchTab('clientes')"><svg width="15" height="15"><use href="#ico-clients"/></svg>Clientes</button>
-    <button data-tab="analitica" onclick="switchTab('analitica')">📈 Análisis</button><button data-tab="reportes" onclick="switchTab('reportes')"><svg width="15" height="15"><use href="#ico-reports"/></svg>Reportes</button>
-    <button data-tab="config" onclick="switchTab('config')"><svg width="15" height="15"><use href="#ico-config"/></svg>Configuración</button>
-  </nav>
-  <button class="header-logout" type="button" onclick="logoutLocal()">🚪 Cerrar sesión</button>
+  <div class="global-search" role="search">
+    <label for="global-search">Buscar producto</label>
+    <input id="global-search" type="search" autocomplete="off" placeholder="Código o producto">
+  </div>
+  <button class="header-logout" type="button" onclick="confirmLogoutLocal()" aria-label="Cerrar sesión" title="Cerrar sesión">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Salir</span>
+  </button>
+  <div id="backend-state" class="backend-state" data-state="local" title="Estado de conexión">
+    <span class="backend-state__dot" aria-hidden="true"></span>
+    <span id="backend-state-text">Modo local</span>
+  </div>
+  <div id="app-status" class="app-status" role="status" aria-live="polite" hidden>
+    <span id="app-status-message"></span>
+  </div>
 </header>
-<main class="no-print">
+<div class="breadcrumb no-print" aria-label="Ubicación actual"><span>Mía Store</span><b>/</b><strong id="breadcrumb-current">Venta</strong></div>
+  <nav id="desktop-menu" class="desktop-nav" aria-label="Navegación principal">
+    <div class="menu-brand">
+      <div class="menu-brand-logo" aria-hidden="true">M</div>
+      <div class="menu-brand-name">
+        <strong>MÍA STORE</strong>
+        <small>Servicio Técnico y Accesorios</small>
+      </div>
+      <button id="menu-close" class="menu-close" type="button" aria-label="Cerrar menú">×</button>
+    </div>
+    <button data-tab="dashboard" onclick="switchTab('dashboard')">◈ Inicio</button>
+    <button data-tab="caja" onclick="switchTab('caja')">💰 Caja</button>
+    <button class="active" data-tab="pos" onclick="switchTab('pos')"><svg width="15" height="15" aria-hidden="true"><use href="#ico-pos"/></svg>Venta</button>
+    <button data-tab="nuevo-prod" onclick="switchTab('nuevo-prod')"><svg width="15" height="15" aria-hidden="true"><use href="#ico-add"/></svg>Nuevo producto</button>
+    <button data-tab="inventario" onclick="switchTab('inventario')"><svg width="15" height="15" aria-hidden="true"><use href="#ico-inv"/></svg>Inventario</button>
+    <details class="nav-more">
+      <summary>••• Más</summary>
+      <div class="nav-more-items">
+        <button data-tab="servicio" onclick="switchTab('servicio')">🔧 Servicio técnico</button>
+        <button data-tab="compras" onclick="switchTab('compras')">📦 Compras</button>
+        <button data-tab="clientes" onclick="switchTab('clientes')">👥 Clientes</button>
+        <button data-tab="analitica" onclick="switchTab('analitica')">📈 Análisis</button>
+        <button data-tab="reportes" onclick="switchTab('reportes')">📋 Reportes</button>
+        <button data-tab="seguridad" onclick="switchTab('seguridad')">🔐 Usuarios</button>
+        <button data-tab="respaldo" onclick="switchTab('respaldo')">💾 Respaldos</button>
+        <button data-tab="config" onclick="switchTab('config')">⚙️ Configuración</button>
+      </div>
+    </details>
+  </nav>
+<main id="main-content" class="no-print" tabindex="-1">
 
-<section id="tab-dashboard" class="tab-content"><div class="card"><h2>◈ Panel de inicio</h2><p class="section-hint">Resumen de ventas, ganancias estimadas y existencias.</p><div id="dash-kpis" class="addon-kpis"></div><div class="addon-two"><div><h3>Ventas de los últimos 7 días</h3><div id="dash-chart" class="mini-chart"></div></div><div><h3>Alertas de inventario</h3><div id="dash-alerts"></div></div></div><h3>Productos más vendidos</h3><div id="dash-top"></div></div></section>
+<section id="tab-dashboard" class="tab-content">
+  <div class="dashboard-shell">
+    <div class="dashboard-hero">
+      <div>
+        <span class="dashboard-eyebrow">RESUMEN DEL NEGOCIO</span>
+        <h2>◈ Panel de inicio</h2>
+        <p>Todo lo importante de tus ventas e inventario en un solo vistazo.</p>
+      </div>
+      <div class="dashboard-status"><span class="status-dot"></span>Sistema activo</div>
+    </div>
+    <div class="dashboard-actions" aria-label="Acciones rápidas">
+      <button type="button" class="dashboard-action" onclick="switchTab('pos')"><span>＋</span><div><strong>Nueva venta</strong><small>Ir al punto de venta</small></div></button>
+      <button type="button" class="dashboard-action" onclick="switchTab('nuevo-prod')"><span>▣</span><div><strong>Nuevo producto</strong><small>Agregar al inventario</small></div></button>
+      <button type="button" class="dashboard-action" onclick="switchTab('caja')"><span>💰</span><div><strong>Abrir caja</strong><small>Control de efectivo</small></div></button>
+      <button type="button" class="dashboard-action" onclick="switchTab('reportes')"><span>▥</span><div><strong>Ver reportes</strong><small>Consultar ventas</small></div></button>
+    </div>
+    <div id="dashboard-comparison" class="dashboard-comparison"></div>
+    <div class="dashboard-panel dashboard-tasks-panel">
+      <div class="dashboard-panel-head"><div><span>PENDIENTES</span><h3>Tareas del día</h3></div><span class="panel-icon">✓</span></div>
+      <div class="dashboard-task-add"><input id="dashboard-task-input" type="text" maxlength="120" placeholder="Nueva tarea..."><button type="button" class="btn btn-primary btn-sm" onclick="addDashboardTask()">Agregar</button></div>
+      <div id="dashboard-tasks" class="dashboard-task-list"></div>
+    </div>
+    <div id="dash-kpis" class="dashboard-kpis addon-kpis"></div>
+    <div class="dashboard-grid">
+      <div class="dashboard-panel dashboard-chart-panel">
+        <div class="dashboard-panel-head"><div><span>VENTAS</span><h3>Últimos 7 días</h3></div><span class="panel-icon">↗</span></div>
+        <div id="dash-chart" class="mini-chart dashboard-chart"></div>
+      </div>
+      <div class="dashboard-panel dashboard-alert-panel">
+        <div class="dashboard-panel-head"><div><span>INVENTARIO</span><h3>Alertas de stock</h3></div><span class="panel-icon">⚠</span></div>
+        <div id="dash-alerts"></div>
+      </div>
+    </div>
+    <div class="dashboard-panel dashboard-top-panel">
+      <div class="dashboard-panel-head"><div><span>RENDIMIENTO</span><h3>Productos más vendidos</h3></div><span class="panel-icon">★</span></div>
+      <div id="dash-top"></div>
+    </div>
+  </div>
+</section>
 <section id="tab-servicio" class="tab-content"><div class="card"><div class="card-header"><h2>🔧 Órdenes de servicio técnico</h2></div><form id="repair-form" class="addon-form"><input type="hidden" name="id"><label>Cliente<input name="client" required maxlength="100"></label><label>Teléfono<input name="phone" maxlength="30"></label><label>Marca y modelo<input name="device" required maxlength="120"></label><label>Problema reportado<input name="problem" required maxlength="300"></label><label>Diagnóstico<input name="diagnosis" maxlength="300"></label><label>Presupuesto (S/)<input type="number" name="budget" min="0" step="0.01" value="0"></label><label>Estado<select name="status"><option>Recibido</option><option>En diagnóstico</option><option>En reparación</option><option>Listo</option><option>Entregado</option></select></label><label>Entrega prevista<input type="date" name="due"></label><div class="addon-form-actions"><button type="submit" class="btn btn-primary">Guardar orden</button><button type="reset" class="btn btn-outline">Limpiar</button></div></form><div id="repair-list" class="addon-list"></div></div></section>
-<section id="tab-caja" class="tab-content"><div class="card"><h2>💰 Control de caja</h2><p class="section-hint">Registro local de apertura, efectivo recibido y movimientos manuales.</p><div id="cash-status" class="addon-kpis"></div><div class="addon-actions"><label>Saldo inicial (S/)<input id="cash-opening" type="number" min="0" step="0.01" value="0"></label><button class="btn btn-primary" onclick="openCash()">Abrir caja</button><button class="btn btn-danger" onclick="closeCash()">Cerrar caja</button></div><form id="cash-form" class="addon-form"><label>Movimiento<select name="kind"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select></label><label>Concepto<input name="note" required maxlength="120"></label><label>Importe (S/)<input name="amount" type="number" required min="0.01" step="0.01"></label><button class="btn btn-primary">Registrar movimiento</button></form><div id="cash-history" class="addon-list"></div></div></section>
+<section id="tab-caja" class="tab-content">
+  <div class="card cash-window">
+    <div class="cash-window__head">
+      <div><h2>💰 Control de caja</h2><p class="section-hint">Apertura, movimientos, ingresos y gastos de caja.</p></div>
+      <div id="cash-status" class="addon-kpis cash-status"></div>
+    </div>
+    <div class="addon-actions cash-actions">
+      <label>Saldo inicial (S/)<input id="cash-opening" type="number" min="0" step="0.01" value="0"></label>
+      <button class="btn btn-primary" onclick="openCash()">Abrir caja</button>
+      <button class="btn btn-danger" onclick="closeCash()">Cerrar caja</button>
+    </div>
+    <form id="cash-form" class="addon-form">
+      <label>Movimiento<select name="kind"><option value="ingreso">Ingreso (entra a caja)</option><option value="gasto">Gasto (sale de caja)</option></select></label>
+      <label>Concepto<input name="note" required maxlength="120"></label>
+      <label>Importe (S/)<input name="amount" type="number" required min="0.01" step="0.01"></label>
+      <button class="btn btn-primary">Registrar movimiento</button>
+    </form>
+    <div class="cash-movement-tools">
+      <h3>Movimientos de caja</h3>
+      <div class="cash-filters">
+        <label>Desde<input id="cash-filter-from" type="date" onchange="renderCash()"></label>
+        <label>Hasta<input id="cash-filter-to" type="date" onchange="renderCash()"></label>
+        <label>Tipo<select id="cash-filter-kind" onchange="renderCash()"><option value="todos">Todos</option><option value="ingreso">Ingresos</option><option value="gasto">Gastos</option></select></label>
+      </div>
+    </div>
+    <div id="cash-history" class="addon-list cash-history"></div>
+  </div>
+</section>
 <section id="tab-compras" class="tab-content"><div class="card"><h2>📦 Proveedores y compras</h2><div class="addon-two"><form id="supplier-form" class="addon-form"><h3>Nuevo proveedor</h3><label>Nombre<input name="name" required maxlength="120"></label><label>RUC o documento<input name="doc" maxlength="20"></label><label>Teléfono<input name="phone" maxlength="30"></label><button class="btn btn-primary">Guardar proveedor</button></form><form id="purchase-form" class="addon-form"><h3>Registrar compra y sumar stock</h3><label>Proveedor<select id="purchase-supplier" name="supplier" required></select></label><label>Producto<select id="purchase-product" name="product" required></select></label><label>Cantidad<input name="qty" type="number" min="1" step="1" required></label><label>Costo unitario (S/)<input name="cost" type="number" min="0" step="0.01" required></label><button class="btn btn-primary">Registrar compra</button></form></div><h3>Proveedores</h3><div id="supplier-list" class="addon-list"></div><h3>Compras recientes</h3><div id="purchase-list" class="addon-list"></div></div></section>
-<section id="tab-seguridad" class="tab-content"><div class="card"><h2>🔐 Usuarios y perfiles</h2><p class="section-hint">Inicio de sesión local con contraseña y pregunta de recuperación. No sustituye la autenticación con servidor.</p><div id="active-user"></div><form id="user-form" class="addon-form"><label>Nombre de usuario<input name="name" required maxlength="50" autocomplete="off"></label><label>Contraseña (mínimo 8 caracteres)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>Perfil<select name="role"><option value="vendedor">Vendedor</option><option value="admin">Administrador</option></select></label><label>Pregunta de recuperación<select name="question"><option value="mascota">¿Cómo se llamaba tu primera mascota?</option><option value="ciudad">¿En qué ciudad naciste?</option><option value="escuela">¿Cómo se llamaba tu primera escuela?</option><option value="frase">¿Cuál es tu palabra secreta?</option></select></label><label>Respuesta secreta<input name="answer" type="password" required minlength="3" autocomplete="off"></label><button class="btn btn-primary">Crear usuario</button></form><div id="user-list" class="addon-list"></div></div></section>
-<section id="tab-respaldo" class="tab-content"><div class="card"><h2>💾 Copias de seguridad</h2><p class="section-hint">Descarga un libro Excel con los registros del sistema para consultar y respaldar la información. También puedes restaurarlo en este equipo.</p><div class="addon-actions"><button class="btn btn-primary" onclick="exportExcelBackup()">⬇ Descargar base de datos Excel</button><label class="btn btn-outline">⬆ Restaurar desde Excel<input type="file" accept=".xlsx" onchange="importExcelBackup(event)" hidden></label><button class="btn btn-outline" onclick="exportBackup()">⬇ Respaldo JSON</button><label class="btn btn-outline">⬆ Restaurar JSON<input type="file" id="backup-file" accept=".json,application/json" onchange="importBackup(event)" hidden></label></div><p class="backup-warning">⚠ Excel es un respaldo editable, no una base de datos multiusuario en vivo. Los datos activos siguen guardándose en este navegador. Haz una copia antes de restaurar.</p></div></section>
+<section id="tab-seguridad" class="tab-content"><div class="card"><h2>🔐 Usuarios y perfiles</h2><p class="section-hint">Los perfiles se consultan desde Supabase (tabla profiles).</p><div id="active-user"></div><form id="user-form" class="addon-form"><label>Nombre de usuario<input name="name" required maxlength="50" autocomplete="off"></label><label>Contraseña (mínimo 8 caracteres)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>Perfil<select name="role"><option value="vendedor">Vendedor</option><option value="admin">Administrador</option></select></label><label>Pregunta de recuperación<select name="question"><option value="mascota">¿Cómo se llamaba tu primera mascota?</option><option value="ciudad">¿En qué ciudad naciste?</option><option value="escuela">¿Cómo se llamaba tu primera escuela?</option><option value="frase">¿Cuál es tu palabra secreta?</option></select></label><label>Respuesta secreta<input name="answer" type="password" required minlength="3" autocomplete="off"></label><button type="submit" class="btn btn-primary">Crear usuario</button></form><div id="user-list" class="addon-list"></div><h3>Permisos por perfil</h3><div class="permission-matrix"><div><strong>Administración</strong><span>Admin: Sí · Vendedor: No</span></div><div><strong>Venta e inventario</strong><span>Admin: Sí · Vendedor: Sí</span></div><div><strong>Configuración y respaldos</strong><span>Admin: Sí · Vendedor: No</span></div></div><h3>Actividad reciente</h3><div id="activity-log" class="addon-list"></div></div></section>
+<section id="tab-respaldo" class="tab-content"><div class="card"><h2>💾 Copias de seguridad</h2><p class="section-hint">Descarga un libro Excel con los registros del sistema para consultar y respaldar la información. También puedes restaurarlo en este equipo.</p><div class="addon-actions"><button class="btn btn-primary" onclick="exportExcelBackup()">⬇ Descargar base de datos Excel</button><label class="btn btn-outline">⬆ Restaurar desde Excel<input type="file" accept=".xlsx" onchange="importExcelBackup(event)" hidden></label><button class="btn btn-outline" onclick="exportBackup()">⬇ Respaldo JSON</button><label class="btn btn-outline">⬆ Restaurar JSON<input type="file" id="backup-file" accept=".json,application/json" onchange="importBackup(event)" hidden></label></div><h3>Copias automáticas locales (últimas 5)</h3><div id="automatic-backups" class="addon-list"></div><p class="backup-warning">⚠ Excel es un respaldo editable, no una base de datos multiusuario en vivo. Los datos activos siguen guardándose en este navegador. Haz una copia antes de restaurar.</p></div></section>
 <section id="tab-analitica" class="tab-content"><div class="card"><h2>📈 Reportes avanzados</h2><p class="section-hint">Ganancia bruta estimada según el costo actual registrado de cada producto. No incluye gastos ni impuestos adicionales.</p><div id="advanced-kpis" class="addon-kpis"></div><h3>Ventas por categoría</h3><div id="category-chart" class="mini-chart"></div><h3>Productos más vendidos</h3><div id="advanced-products" class="addon-list"></div></div></section>
   <!-- POS -->
   <!-- MÓDULO 1: PUNTO DE VENTA. Búsqueda, cliente, carrito y cobro. -->
@@ -85,6 +189,7 @@
 
         <div class="search-bar">
           <input type="text" id="pos-search" placeholder="🔎 Escanea código de barras o busca..." oninput="renderPOS()" onkeydown="handleBarcodeEnter(event)">
+          <button type="button" class="btn btn-outline" onclick="openBarcodeScanner()" aria-label="Leer código de barras con la cámara">📷 Cámara</button>
           <select id="pos-cat-filter" style="max-width: 185px;" onchange="renderPOS()">
             <option value="Todos">Todas las categorías</option>
             <option value="Cargadores">Cargadores</option>
@@ -97,7 +202,8 @@
         </div>
         <div class="barcode-hint">💡 Escanea el código de barras (o escribe y presiona <strong>Enter</strong>) para agregar al carrito.</div>
 
-        <div class="table-wrap">
+        <div id="pos-products-cards" class="pos-products-cards" aria-live="polite"></div>
+        <div class="table-wrap pos-products-table">
           <table>
             <thead>
               <tr><th>Foto</th><th>Código / Producto</th><th>Venta</th><th>Stock</th><th>Acción</th></tr>
@@ -108,18 +214,22 @@
       </div>
 
       <div class="card receipt-panel">
-        <div class="window-title" style="margin-bottom:0.65rem;">
+        <div class="window-title pos-panel-title" style="margin-bottom:0.65rem;">
           <span class="win-badge-logo"><svg width="18" height="18"><use href="#ico-store"/></svg></span>
-          <h2>Comprobante Electrónico</h2>
+          <h2>Venta y cobro</h2>
           
+        </div>
+        <div class="pos-quick-total" aria-live="polite">
+          <span>Total actual</span>
+          <strong id="pos-quick-total">S/ 0.00</strong>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
           <div>
             <label style="font-size:0.75rem;font-weight:700;">Tipo</label>
             <select id="doc-type" onchange="updateDynamicClientPanel()">
-              <option value="BOLETA" id="opt-boleta">BOLETA ELECTRÓNICO (B001)</option>
-              <option value="FACTURA" id="opt-factura">FACTURA ELECTRÓNICO (F001)</option>
+              <option value="BOLETA" id="opt-boleta">BOLETA DE VENTA ELECTRÓNICO (B001)</option>
+              <option value="FACTURA" id="opt-factura">FACTURA DE VENTA ELECTRÓNICO (F001)</option>
             </select>
           </div>
           <div>
@@ -180,9 +290,9 @@
           </div>
         </div>
 
-        <div style="display: flex; gap: 0.5rem; margin-top: 0.85rem;">
+        <div class="pos-checkout-actions">
           <button class="btn btn-outline" style="flex:1;" onclick="clearCart()">Limpiar</button>
-          <button class="btn btn-success" style="flex:2;" onclick="emitSale()">Emitir Comprobante</button>
+          <button class="btn btn-success" style="flex:2;" onclick="emitSale()">Emitir comprobante</button>
         </div>
       </div>
     </div>
@@ -264,6 +374,10 @@
         <div class="excel-toolbar"><button class="btn btn-outline btn-sm" onclick="toggleInventoryView()" id="inventory-view-toggle">▦ Ver tarjetas</button><button class="btn btn-outline btn-sm" onclick="exportExcel('products')">⬇ Excel productos</button><label class="btn btn-outline btn-sm import-btn">⬆ Importar Excel<input type="file" accept=".xlsx" onchange="importExcel(event,'products')" hidden></label><button class="btn btn-primary" onclick="switchTab('nuevo-prod')">+ Nuevo Producto</button></div>
       </div>
       <div class="inventory-filters"><input type="search" id="inventory-search" placeholder="🔎 Buscar producto o código..." oninput="renderInventory()"><select id="inventory-category" onchange="renderInventory()"><option value="Todos">Todas las categorías</option></select></div>
+      <div id="inventory-empty-state" class="ui-empty" hidden>
+        <strong>No hay productos que coincidan</strong>
+        <span>Prueba otra búsqueda o categoría.</span>
+      </div>
       <div id="inventory-gallery" class="inventory-gallery" hidden></div>
       <div class="table-wrap">
         <table>
@@ -295,6 +409,7 @@
           <tbody id="clients-tbody"></tbody>
         </table>
       </div>
+      <div id="clients-mobile-cards" class="mobile-record-cards" aria-live="polite"></div>
     </div>
   </section>
 
@@ -319,7 +434,9 @@
             <option value="BOLETA">Boletas</option>
             <option value="FACTURA">Facturas</option>
           </select>
-          <input type="date" id="rep-date" style="width:auto;" onchange="renderReports()">
+          <label class="report-filter">Desde<input type="date" id="rep-from" style="width:auto;" onchange="renderReports()"></label>
+          <label class="report-filter">Hasta<input type="date" id="rep-to" style="width:auto;" onchange="renderReports()"></label>
+          <input type="search" id="rep-search" placeholder="Buscar comprobante o cliente" oninput="renderReports()">
           <button class="btn btn-outline" onclick="exportCSV()">⬇ CSV</button>
           <button type="button" class="btn btn-danger danger-clear" onclick="deleteAllSales()">🗑 Eliminar todas las ventas</button>
         </div>
@@ -332,17 +449,25 @@
           <tbody id="reports-tbody"></tbody>
         </table>
       </div>
+      <div id="reports-mobile-cards" class="reports-mobile-cards mobile-record-cards"></div>
+      <div class="list-pagination"><button type="button" class="btn btn-outline btn-sm" onclick="changeReportsPage(-1)">Anterior</button><span id="reports-page-label">Página 1</span><button type="button" class="btn btn-outline btn-sm" onclick="changeReportsPage(1)">Siguiente</button></div>
     </div>
   </section>
 
   <!-- CONFIGURACIÓN -->
   <!-- MÓDULO 6: CONFIGURACIÓN DEL NEGOCIO Y APARIENCIA. -->
   <section id="tab-config" class="tab-content">
-    <div class="two-col-grid">
+    <div class="config-tabs" role="tablist" aria-label="Secciones de configuración">
+      <button type="button" class="active" role="tab" aria-selected="true" data-config-tab="appearance">Apariencia</button>
+      <button type="button" role="tab" aria-selected="false" data-config-tab="business">Negocio</button>
+      <button type="button" role="tab" aria-selected="false" data-config-tab="receipts">Comprobantes</button>
+      <button type="button" role="tab" aria-selected="false" data-config-tab="security">Seguridad</button>
+    </div>
+    <div class="config-tab-panel active" data-config-panel="appearance">
       <div class="card">
         <div class="window-title" style="margin-bottom:1rem;">
           <span class="win-badge-logo"><svg width="18" height="18"><use href="#ico-config"/></svg></span>
-          <h2>Apariencia y Datos de Mia Store</h2>
+          <h2>Apariencia</h2>
         </div>
         <div class="form-group">
           <label>Color principal (aplicación inmediata)</label>
@@ -370,13 +495,35 @@
               <option value="large">Grande</option>
             </select>
           </div>
+          <div class="form-group">
+            <label>Densidad de interfaz</label>
+            <select id="cfg-density" onchange="setInterfaceDensity(this.value)">
+              <option value="comfortable">Cómoda</option>
+              <option value="normal">Normal</option>
+              <option value="compact">Compacta</option>
+            </select>
+          </div>
+        </div>
+        <div class="shortcut-help">
+          <strong>Atajos de teclado</strong>
+          <span><kbd>/</kbd> Buscar</span>
+          <span><kbd>Esc</kbd> Cerrar ventanas</span>
+        </div>
+      </div>
+    </div>
+    <div class="config-tab-panel" data-config-panel="business">
+      <div class="card">
+        <div class="window-title" style="margin-bottom:1rem;">
+          <span class="win-badge-logo"><svg width="18" height="18"><use href="#ico-store"/></svg></span>
+          <h2>Datos del negocio</h2>
         </div>
         <div class="form-group"><label>Nombre Comercial</label><input type="text" id="cfg-name"></div>
         <div class="form-group"><label>RUC</label><input type="text" id="cfg-ruc"></div>
         <div class="form-group"><label>Dirección</label><input type="text" id="cfg-address"></div>
         <div class="form-group"><label>Teléfono</label><input type="text" id="cfg-phone"></div>
       </div>
-
+    </div>
+    <div class="config-tab-panel" data-config-panel="receipts">
       <div class="card">
         <div class="window-title" style="margin-bottom:1rem;">
           <span class="win-badge-logo"><svg width="18" height="18"><use href="#ico-store"/></svg></span>
@@ -410,18 +557,61 @@
         </div>
       </div>
     </div>
+    <div class="config-tab-panel" data-config-panel="security">
+      <div class="card">
+        <div class="window-title" style="margin-bottom:1rem;">
+          <span class="win-badge-logo">🔐</span>
+          <h2>Seguridad y usuarios</h2>
+        </div>
+        <p class="section-hint">Administra usuarios y permisos desde la sección de Seguridad.</p>
+        <div class="form-group"><label>Cierre de sesión por inactividad (minutos)</label><input id="cfg-inactivity" type="number" min="1" max="480" value="30"></div>
+        <button type="button" class="btn btn-primary" onclick="switchTab('seguridad')">Abrir usuarios y seguridad</button>
+      </div>
+    </div>
   </section>
 </main>
 <footer class="system-footer no-print">Mia Store · Versión 2.3.0 <span id="footer-session" aria-live="polite">Sin sesión</span><span id="system-clock"></span></footer>
 
 <!-- MENÚ INFERIOR PARA DISPOSITIVOS MÓVILES -->
-<nav class="mobile-nav no-print">
+<nav class="mobile-nav no-print" aria-label="Navegación móvil">
   <button class="active" data-tab="pos" onclick="switchTab('pos')"><svg width="18" height="18"><use href="#ico-pos"/></svg><span>Venta</span></button>
   <button data-tab="nuevo-prod" onclick="switchTab('nuevo-prod')"><svg width="18" height="18"><use href="#ico-add"/></svg><span>Nuevo</span></button>
   <button data-tab="inventario" onclick="switchTab('inventario')"><svg width="18" height="18"><use href="#ico-inv"/></svg><span>Stock</span></button>
   <button data-tab="reportes" onclick="switchTab('reportes')"><svg width="18" height="18"><use href="#ico-reports"/></svg><span>Ventas</span></button>
-  <button data-tab="config" onclick="switchTab('config')"><svg width="18" height="18"><use href="#ico-config"/></svg><span>Ajustes</span></button>
+  <button type="button" id="mobile-more-button" onclick="toggleMobileMenu()"><span aria-hidden="true">•••</span><span>Más</span></button>
 </nav>
+
+<div id="mobile-menu-panel" class="mobile-menu-panel no-print" hidden>
+  <div class="mobile-menu-head"><strong>Todos los módulos</strong><button type="button" class="btn btn-outline btn-sm" onclick="toggleMobileMenu(false)">Cerrar</button></div>
+  <div class="mobile-menu-grid">
+    <button data-tab="dashboard" onclick="switchTab('dashboard');toggleMobileMenu(false)">◈ Inicio</button>
+    <button data-tab="caja" onclick="switchTab('caja');toggleMobileMenu(false)">💰 Caja</button>
+    <button data-tab="pos" onclick="switchTab('pos');toggleMobileMenu(false)">🛒 Venta</button>
+    <button data-tab="nuevo-prod" onclick="switchTab('nuevo-prod');toggleMobileMenu(false)">＋ Nuevo producto</button>
+    <button data-tab="inventario" onclick="switchTab('inventario');toggleMobileMenu(false)">▣ Inventario</button>
+    <button data-tab="servicio" onclick="switchTab('servicio');toggleMobileMenu(false)">🔧 Servicio técnico</button>
+    <button data-tab="compras" onclick="switchTab('compras');toggleMobileMenu(false)">📦 Compras</button>
+    <button data-tab="clientes" onclick="switchTab('clientes');toggleMobileMenu(false)">👥 Clientes</button>
+    <button data-tab="analitica" onclick="switchTab('analitica');toggleMobileMenu(false)">📈 Análisis</button>
+    <button data-tab="reportes" onclick="switchTab('reportes');toggleMobileMenu(false)">📋 Reportes</button>
+    <button data-tab="seguridad" onclick="switchTab('seguridad');toggleMobileMenu(false)">🔐 Usuarios</button>
+    <button data-tab="respaldo" onclick="switchTab('respaldo');toggleMobileMenu(false)">💾 Respaldos</button>
+    <button data-tab="config" onclick="switchTab('config');toggleMobileMenu(false)">⚙️ Configuración</button>
+  </div>
+</div>
+
+<div id="barcode-modal" class="modal-overlay no-print" aria-hidden="true">
+  <div class="modal barcode-modal">
+    <div class="modal-actions">
+      <h2>Escanear código de barras</h2>
+      <button type="button" class="btn btn-outline" onclick="closeBarcodeScanner()">Cerrar</button>
+    </div>
+    <video id="barcode-video" autoplay muted playsinline></video>
+    <canvas id="barcode-canvas" hidden></canvas>
+    <input id="barcode-image-input" type="file" accept="image/*" capture="environment" hidden>
+    <p id="barcode-status" class="field-help">Solicitando acceso a la cámara…</p>
+  </div>
+</div>
 
 <!-- MODAL EDITAR PRODUCTO -->
 <div id="category-modal" class="modal-overlay no-print"><div class="modal category-modal">
@@ -512,27 +702,252 @@
 <div id="receipt-modal" class="modal-overlay">
   <div class="modal" id="receipt-modal-box" style="max-width:760px;">
     <div id="receipt-area"></div>
-    <div class="modal-actions no-print" style="justify-content:center;">
-      <button class="btn btn-outline" onclick="closeModal('receipt-modal')">Cerrar</button>
-      <button class="btn btn-primary" onclick="printReceipt()">🖨 Imprimir / Guardar PDF</button>
+    <div class="modal-actions no-print" style="justify-content:center;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" onclick="printReceipt()">🖨 Imprimir</button>
+      <button type="button" class="btn btn-primary" onclick="saveReceiptPDF()">📄 Guardar en PDF</button>
+      <button type="button" class="btn btn-success" onclick="closeModal('receipt-modal')">Aceptar</button>
     </div>
   </div>
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<div id="auth-overlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-  <div class="auth-card"><div class="auth-brand"><span class="auth-logo">M</span><div><h2 id="auth-title">MÍA STORE</h2><small>Servicio Técnico y Venta de Accesorios</small></div></div>
-  <p id="auth-message" class="auth-message" aria-live="polite">Accede con tu cuenta para continuar.</p>
-  <form id="auth-login-form" class="auth-form"><label>Usuario<input name="username" required autocomplete="username"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label><button class="btn btn-primary" type="submit">🔐 Iniciar sesión</button><button type="button" class="auth-link" id="auth-forgot">¿Olvidaste tu contraseña?</button></form>
-  <form id="auth-setup-form" class="auth-form" hidden><p>Primera instalación: crea tu cuenta de administrador.</p><label>Usuario administrador<input name="username" required minlength="3" maxlength="50"></label><label>Contraseña (mínimo 8 caracteres)<input name="password" type="password" minlength="8" required></label><label>Pregunta de recuperación<select name="question"><option value="mascota">¿Cómo se llamaba tu primera mascota?</option><option value="ciudad">¿En qué ciudad naciste?</option><option value="escuela">¿Cómo se llamaba tu primera escuela?</option><option value="frase">¿Cuál es tu palabra secreta?</option></select></label><label>Respuesta secreta<input name="answer" type="password" minlength="3" required></label><button class="btn btn-primary" type="submit">Crear administrador</button></form>
-  <form id="auth-recovery-form" class="auth-form" hidden><label>Usuario<input name="username" required></label><button type="button" class="btn btn-outline" id="auth-find-question">Mostrar pregunta</button><p id="auth-question-text" class="auth-question"></p><label>Respuesta secreta<input name="answer" type="password" required></label><label>Nueva contraseña<input name="password" type="password" minlength="8" required></label><button class="btn btn-primary" type="submit">Restablecer contraseña</button><button type="button" class="auth-link" id="auth-back">Volver al inicio de sesión</button></form>
-  <small class="auth-disclaimer">Acceso local de este navegador. No es seguridad multiusuario de servidor.</small>
-  </div></div>
+<div id="app-confirm-modal" class="modal-overlay app-confirm-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="app-confirm-title" aria-describedby="app-confirm-message">
+  <div class="modal app-confirm-box">
+    <div class="app-confirm-icon" aria-hidden="true">?</div>
+    <h2 id="app-confirm-title">Confirmar acción</h2>
+    <p id="app-confirm-message"></p>
+    <div class="modal-actions">
+      <button id="app-confirm-cancel" type="button" class="btn btn-outline">Cancelar</button>
+      <button id="app-confirm-accept" type="button" class="btn btn-danger">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bienvenida breve después de autenticar al usuario -->
+<div id="welcome-screen" class="welcome-screen" hidden aria-live="polite" aria-label="Bienvenido a MÍA STORE">
+  <div class="welcome-panel">
+    <div class="welcome-mark">M</div>
+    <div class="welcome-kicker">SISTEMA DE GESTIÓN COMERCIAL</div>
+    <h1>¡Bienvenido, <span id="welcome-user">Usuario</span>!</h1>
+    <p class="welcome-brand">MÍA STORE</p>
+    <p class="welcome-subtitle">Sistema de ventas e inventarios</p>
+    <div class="welcome-progress"><span></span></div>
+    <small>Preparando tu espacio de trabajo…</small>
+  </div>
+</div>
+
+<!-- AUTENTICACIÓN CON SUPABASE -->
+<div id="auth-overlay"
+     class="auth-overlay"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="auth-title">
+
+  <div class="auth-shell">
+
+    <section class="auth-showcase" aria-hidden="true">
+      <div class="auth-showcase-brand">
+        <span class="auth-showcase-logo">M</span>
+        <strong>MÍA STORE</strong>
+      </div>
+
+      <div class="auth-showcase-content">
+        <span class="auth-kicker">
+          VENTAS · INVENTARIO · CLIENTES
+        </span>
+
+        <h2>Todo tu negocio, organizado en un solo lugar.</h2>
+
+        <p>
+          Controla ventas, caja, productos y comprobantes
+          desde una interfaz rápida y clara.
+        </p>
+
+        <div class="auth-showcase-points">
+          <span>✓ Punto de venta</span>
+          <span>✓ Inventario</span>
+          <span>✓ Reportes</span>
+        </div>
+      </div>
+
+      <div class="auth-monthly-animation" aria-hidden="true">
+        <span class="auth-monthly-animation__orb auth-monthly-animation__orb--one"></span>
+        <span class="auth-monthly-animation__orb auth-monthly-animation__orb--two"></span>
+        <span class="auth-monthly-animation__orb auth-monthly-animation__orb--three"></span>
+      </div>
+    </section>
+
+    <section class="auth-card">
+
+      <div class="auth-brand">
+        <span class="auth-logo">M</span>
+        <div>
+          <h2 id="auth-title">Bienvenido</h2>
+          <small>
+            MÍA STORE · Servicio Técnico y Venta de Accesorios
+          </small>
+        </div>
+      </div>
+
+      <p id="auth-message"
+         class="auth-message"
+         role="status"
+         aria-live="polite">
+        Accede con tu cuenta de Supabase para continuar.
+      </p>
+
+      <!-- INICIO DE SESIÓN -->
+      <form id="auth-login-form" class="auth-form">
+
+        <label>
+          Correo electrónico
+          <div class="auth-input-wrap">
+            <span aria-hidden="true">👤</span>
+            <input
+              type="email"
+              name="email"
+              id="auth-login-email"
+              required
+              autocomplete="email"
+              placeholder="Correo electrónico">
+          </div>
+        </label>
+
+        <label>
+          Contraseña
+          <div class="auth-input-wrap">
+            <span aria-hidden="true">🔒</span>
+            <input
+              id="auth-login-password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Tu contraseña">
+
+            <button
+              type="button"
+              class="auth-password-toggle"
+              data-password-target="auth-login-password"
+              aria-label="Mostrar contraseña">
+              Mostrar
+            </button>
+          </div>
+        </label>
+
+        <button
+          class="btn btn-primary auth-submit"
+          type="submit">
+          <span>Iniciar sesión</span>
+        </button>
+
+        <button
+          type="button"
+          class="auth-link"
+          id="auth-forgot">
+          ¿Olvidaste tu contraseña?
+        </button>
+
+      </form>
+
+      <!-- CREACIÓN LOCAL DESACTIVADA -->
+      <form id="auth-setup-form" class="auth-form" hidden>
+        <p>
+          Los usuarios se administran mediante Supabase.
+        </p>
+      </form>
+
+      <!-- RECUPERACIÓN DE CONTRASEÑA -->
+      <form id="auth-recovery-form" class="auth-form" hidden>
+
+        <h3>Recuperar contraseña</h3>
+
+        <label>
+          Correo electrónico
+          <input
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="correo@ejemplo.com">
+        </label>
+
+        <button
+          class="btn btn-primary auth-submit"
+          type="submit">
+          Enviar enlace de recuperación
+        </button>
+
+        <button
+          type="button"
+          class="auth-link"
+          id="auth-back">
+          Volver al inicio de sesión
+        </button>
+
+      </form>
+
+      <small class="auth-disclaimer">
+        Acceso con Supabase Auth.
+        Los permisos se consultan desde public.profiles.
+      </small>
+
+    </section>
+  </div>
+</div>
+<<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js"></script>
 <script src="jszip.min.js"></script>
+<script src="safe-storage.js"></script>
+<script src="api-client.js"></script>
 <script src="app.js"></script>
 <script src="extras.js"></script>
-<script src="login.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-auth.js"></script>
+<script>
+(function(){
+  function positionMiaSidebar(){
+    if(window.innerWidth<=768) return;
+    var header=document.querySelector('header.no-print');
+    var menu=document.querySelector('nav.desktop-nav');
+    var footer=document.querySelector('footer.system-footer');
+    if(!header||!menu||!footer) return;
+    var headerBottom=header.getBoundingClientRect().bottom;
+    var footerTop=footer.getBoundingClientRect().top;
+    var bottomGap=Math.max(0, window.innerHeight-footerTop);
+    menu.style.setProperty('--mia-menu-top', Math.max(0,headerBottom)+'px');
+    menu.style.setProperty('--mia-menu-bottom', bottomGap+'px');
+  }
+  window.addEventListener('load',positionMiaSidebar);
+  window.addEventListener('resize',positionMiaSidebar);
+  window.addEventListener('scroll',positionMiaSidebar,{passive:true});
+  // Cierra el panel inmediatamente al elegir una sección; vuelve a abrirse al entrar en la pestaña.
+  function bindMiaSidebar(){
+    var menu=document.querySelector('nav.desktop-nav');
+    if(!menu || menu.dataset.quickCloseBound==='1') return;
+    menu.dataset.quickCloseBound='1';
+    menu.addEventListener('click',function(ev){
+      if(ev.target.closest('button[data-tab]')){
+        menu.classList.add('mia-menu-close');
+        setTimeout(positionMiaSidebar,30);
+      }
+    });
+    menu.addEventListener('mouseenter',function(){menu.classList.remove('mia-menu-close');});
+    menu.addEventListener('focusin',function(){menu.classList.remove('mia-menu-close');});
+  }
+  window.addEventListener('load',bindMiaSidebar);
+  bindMiaSidebar();
+  function updateCurrentViewTitle(tabId){var title=document.getElementById("current-view-title");if(title){title.textContent="";title.remove();}}
+  window.addEventListener('DOMContentLoaded',function(){
+    var active=document.querySelector('nav.desktop-nav button.active[data-tab],nav.mobile-nav button.active[data-tab]');
+    if(active) updateCurrentViewTitle(active.dataset.tab);
+  });
+  setTimeout(function(){positionMiaSidebar();bindMiaSidebar();var active=document.querySelector('nav.desktop-nav button.active[data-tab]');if(active)updateCurrentViewTitle(active.dataset.tab);},250);
+})();
+</script>
 
 </body>
 </html>
